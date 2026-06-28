@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MyntraLENS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#3A2236', paper: '#FFF8F5', blush: '#FFF1ED', card: '#FFFFFF',
+          rose: '#FF4F81', amber: '#FF8A3D', muted: '#9C7E8C', line: '#F6DCE3'
+        },
+        fontFamily: {
+          display: ['Fraunces', 'serif'],
+          sans: ['Hanken Grotesk', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace']
+        },
+        boxShadow: { soft: '0 6px 18px -6px rgba(255,79,129,0.16)' }
+      }
+    }
+  }
+</script>
+<style>
+  :root { color-scheme: light; }
+  html { scroll-behavior: smooth; }
+  body { font-feature-settings: "ss01"; }
+  .nav-gradient { background: linear-gradient(90deg, #FF5C86 0%, #FF8A3D 100%); }
+  .leader { flex:1 1 auto; border-bottom:2px dotted #EBC3D0; margin:0 .65rem; transform:translateY(-4px); }
+  .dropzone { position:relative; border:2px dashed #F0A8BE; transition:border-color .2s ease, background-color .2s ease; }
+  .dropzone::before { content:''; position:absolute; top:.85rem; left:.85rem; width:.65rem; height:.65rem; border-radius:50%; border:1.5px solid #F0A8BE; background:#FFFFFF; }
+  .dropzone.is-active { border-color:#FF4F81; background-color:rgba(255,79,129,0.05); }
+  label[for="fileInput"] { cursor:pointer; display:block; }
+  .pulse-soft { animation:pulseSoft 1.4s ease-in-out infinite; }
+  @keyframes pulseSoft { 0%,100%{opacity:1} 50%{opacity:.45} }
+  @media (prefers-reduced-motion:reduce) { *{animation:none!important;transition:none!important} }
+  *:focus-visible { outline:2px solid #FF4F81; outline-offset:2px; border-radius:2px; }
+  .chart-wrap { position:relative; height:220px; }
+  ::-webkit-scrollbar { width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb { background:#FBCEDC; border-radius:4px; }
+</style>
+</head>
+<body class="bg-blush text-ink font-sans antialiased">
+
+
+<!-- HEADER -->
+<header class="nav-gradient px-6 md:px-10 py-4 flex items-center justify-between sticky top-0 z-50 shadow-sm">
+  <span class="font-display text-xl tracking-tight text-white">MyntraLENS</span>
+  <span class="hidden sm:block text-[13px] text-white/80" style="font-family:'Playfair Display',serif; font-style:italic;">From street style to catalog, instantly.</span>
+</header>
+
+<main class="px-5 md:px-12 py-10 max-w-6xl mx-auto">
+
+  <div class="mb-9">
+    <div class="text-[11px] uppercase tracking-[0.18em] text-rose font-semibold mb-2">Internal Catalog Ops</div>
+    <h1 class="font-display text-3xl md:text-[2.3rem] leading-[1.15] max-w-2xl">Tag a look, surface the trend, match the SKU.</h1>
+    <p class="text-muted mt-2 max-w-xl text-sm md:text-base">Drop a street-style or celebrity photo and this panel extracts category, colour and fit, then lines it up against this week's trend data and the mock catalog.</p>
+  </div>
+
+  <section id="upload" class="grid md:grid-cols-12 gap-5 mb-8">
+    <div class="md:col-span-5 bg-card border border-line rounded-xl shadow-soft p-5">
+      <h2 class="font-display text-lg mb-3">Upload a look</h2>
+      <input type="file" id="fileInput" accept="image/*" class="hidden" />
+      <label for="fileInput">
+        <div id="dropzone" class="dropzone rounded-lg flex flex-col items-center justify-center text-center px-4 py-10">
+          <img id="previewImg" class="hidden w-20 h-20 object-cover rounded-md mb-3 border border-line" alt="" />
+          <svg id="uploadIcon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#D99CAE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mb-3"><path d="M12 16V4M12 4 7 9M12 4l5 5"/><path d="M5 16v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+          <div id="dzText" class="text-sm text-ink/80">Drop a photo here, or <span class="text-rose underline">browse files</span></div>
+          <div class="text-xs text-muted mt-1">JPG or PNG · one look at a time</div>
+        </div>
+      </label>
+      <div id="statusLine" class="mt-4 text-sm text-muted min-h-[1.25rem]"></div>
+    </div>
+
+    <div class="md:col-span-7 bg-card border border-line rounded-xl shadow-soft p-5">
+      <div class="flex items-baseline justify-between mb-1">
+        <h2 class="font-display text-lg">Extracted tags</h2>
+        <span class="text-[11px] font-mono text-rose bg-rose/10 px-2 py-0.5 rounded-full">SPEC-001</span>
+      </div>
+      <p class="text-xs text-muted mb-4">Parsed from the image caption into structured fields.</p>
+      <div class="space-y-3 font-mono text-sm">
+        <div class="flex items-end"><span class="text-muted uppercase text-xs tracking-wide">Category</span><span class="leader"></span><span id="tagCategory" class="text-ink">—</span></div>
+        <div class="flex items-end"><span class="text-muted uppercase text-xs tracking-wide">Colour</span><span class="leader"></span><span id="tagColor" class="text-ink flex items-center gap-2">— <span id="colorSwatch" class="inline-block w-3 h-3 rounded-full border border-line"></span></span></div>
+        <div class="flex items-end"><span class="text-muted uppercase text-xs tracking-wide">Fit</span><span class="leader"></span><span id="tagFit" class="text-ink">—</span></div>
+        <div class="flex items-end"><span class="text-muted uppercase text-xs tracking-wide">Caption</span><span class="leader"></span><span id="tagCaption" class="text-ink text-right max-w-xs text-[11px]">—</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="trends" class="grid md:grid-cols-12 gap-5 mb-8">
+    <div class="md:col-span-7 bg-card border border-line rounded-xl shadow-soft p-5">
+      <h2 class="font-display text-lg mb-1">Trending categories</h2>
+      <p class="text-xs text-muted mb-3">Tag frequency across this week's uploads.</p>
+      <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+    </div>
+    <div class="md:col-span-5 bg-card border border-line rounded-xl shadow-soft p-5">
+      <h2 class="font-display text-lg mb-1">Colour mix</h2>
+      <p class="text-xs text-muted mb-3">Share of dominant colours tagged.</p>
+      <div class="chart-wrap"><canvas id="colorChart"></canvas></div>
+      <ul id="colorLegend" class="mt-3 space-y-1.5 text-xs font-mono"></ul>
+    </div>
+  </section>
+
+  <section id="matches" class="mb-12">
+    <div class="flex items-baseline justify-between mb-1">
+      <h2 class="font-display text-lg">Catalog matches</h2>
+      <span id="matchLabel" class="text-xs font-medium text-amber bg-amber/10 px-2.5 py-1 rounded-full">Popular this week</span>
+    </div>
+    <p class="text-xs text-muted mb-4">Mock inventory — not live Myntra listings.</p>
+    <div id="matchGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const COLOR_HEX = {
+  black:'#1c1c1c', white:'#f2f2f0', grey:'#9e9e9e', gray:'#9e9e9e',
+  beige:'#d4b896', cream:'#fffdd0', ivory:'#fffff0', brown:'#8B5E3C',
+  tan:'#d2b48c', camel:'#c19a6b', red:'#e03131', burgundy:'#800020',
+  maroon:'#800000', pink:'#ff9eb5', blush:'#ffb3c1', rose:'#ff6b8a',
+  orange:'#ff8c42', coral:'#ff6b6b', peach:'#ffcba4', yellow:'#ffd43b',
+  mustard:'#e6a817', gold:'#ffd700', green:'#3f9142', olive:'#708238',
+  khaki:'#c3b091', mint:'#98ff98', forest:'#228b22', blue:'#4a90d9',
+  navy:'#001f5b', cobalt:'#0047ab', denim:'#5e7ca0', sky:'#87ceeb',
+  purple:'#9b59b6', lavender:'#b39ddb', lilac:'#c8a2c8', violet:'#7f00ff',
+  plum:'#8e4585', floral:'#ff9eb5', striped:'#9e9e9e', multicolor:'#ff4f81',
+};
+function colorToHex(name) {
+  if (!name) return '#cccccc';
+  return COLOR_HEX[name.toLowerCase()] || '#cccccc';
+}
+
+const CATALOG = [
+  { name:'Vegan Leather Biker Jacket', keywords:['jacket','coat','blazer'], price:'₹3,499', sku:'MYN-LJ2291', garment:'jacket',  colorHex:'#1c1c1c' },
+  { name:'Slim Fit Stretch Denim',     keywords:['jeans','pants','denim'],  price:'₹1,799', sku:'MYN-DN1043', garment:'denim',   colorHex:'#5e7ca0' },
+  { name:'Wrap-Front Midi Dress',      keywords:['dress','gown','romper'],  price:'₹2,199', sku:'MYN-WD3387', garment:'dress',   colorHex:'#c1602f' },
+  { name:'Oversized Boucle Blazer',    keywords:['blazer','jacket'],        price:'₹2,899', sku:'MYN-BZ5512', garment:'jacket',  colorHex:'#3a3a3f' },
+  { name:'Chunky Sole Trainers',       keywords:['sneakers','shoes','boots'],price:'₹3,199', sku:'MYN-SN7765', garment:'sneaker', colorHex:'#f2f2f0' },
+  { name:'Graphic Print Tee',          keywords:['shirt','tee','top','jersey','blouse'], price:'₹699', sku:'MYN-TS2204', garment:'tee', colorHex:'#ece6da' },
+  { name:'Pleated Mini Skirt',         keywords:['skirt'],                  price:'₹1,299', sku:'MYN-SK4401', garment:'dress',   colorHex:'#f0c0d0' },
+  { name:'Relaxed Fit Shorts',         keywords:['shorts'],                 price:'₹899',   sku:'MYN-SH3312', garment:'denim',   colorHex:'#aad4f5' },
+];
+
+let history = [
+  { category:'jacket', color:'black', colorHex:'#1c1c1c', seeded:true },
+  { category:'jacket', color:'black', colorHex:'#1c1c1c', seeded:true },
+  { category:'jacket', color:'grey',  colorHex:'#9e9e9e', seeded:true },
+  { category:'jeans',  color:'blue',  colorHex:'#4a90d9', seeded:true },
+  { category:'jeans',  color:'blue',  colorHex:'#4a90d9', seeded:true },
+  { category:'dress',  color:'pink',  colorHex:'#ff9eb5', seeded:true },
+  { category:'shirt',  color:'white', colorHex:'#f2f2f0', seeded:true },
+  { category:'shirt',  color:'white', colorHex:'#f2f2f0', seeded:true },
+];
+
+const GARMENT_ICONS = {
+  jacket: '<path d="M16 8 9 12 8 14 11 20 14 14 14 40 32 40 32 14 35 20 38 14 37 12 30 8 27 11 23 11 16 8Z"/>',
+  denim:  '<path d="M14 6h18l-1 14-4 1-1 18h-4l-2-19-2 19h-4l-1-18-4-1Z"/>',
+  dress:  '<path d="M20 6h6l2 6 8 26H10l8-26Z"/>',
+  sneaker:'<path d="M6 30 12 23 24 21 33 25 42 27 42 34H6Z"/>',
+  tee:    '<path d="M14 8 21 6 24 9 27 6 34 8 38 14 31 19 29 16 29 40 19 40 19 16 17 19 10 14Z"/>',
+};
+function garmentSvg(type, cls) {
+  const p = GARMENT_ICONS[type] || GARMENT_ICONS.tee;
+  return `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" class="${cls||''}">${p}</svg>`;
+}
+
+function aggregateByCategory(rows) {
+  const c = {};
+  rows.forEach(r => { if (r.category) c[r.category] = (c[r.category]||0)+1; });
+  return c;
+}
+function aggregateByColor(rows) {
+  const counts={}, hexes={};
+  rows.forEach(r => {
+    if (!r.color) return;
+    counts[r.color] = (counts[r.color]||0)+1;
+    hexes[r.color] = r.colorHex || colorToHex(r.color);
+  });
+  return { counts, hexes };
+}
+
+const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+const colorCtx    = document.getElementById('colorChart').getContext('2d');
+
+const barGradient = categoryCtx.createLinearGradient(0,0,0,220);
+barGradient.addColorStop(0,'#FF4F81');
+barGradient.addColorStop(1,'#FF8A3D');
+
+const categoryChart = new Chart(categoryCtx, {
+  type:'bar',
+  data:{ labels:Object.keys(aggregateByCategory(history)), datasets:[{ data:Object.values(aggregateByCategory(history)), backgroundColor:barGradient, borderRadius:4, maxBarThickness:28 }] },
+  options:{ maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ x:{ticks:{font:{family:'Hanken Grotesk',size:11}},grid:{display:false}}, y:{beginAtZero:true,ticks:{stepSize:1,font:{size:11}},grid:{color:'#F6DCE3'}} } }
+});
+
+const initColorAgg = aggregateByColor(history);
+const colorChart = new Chart(colorCtx, {
+  type:'doughnut',
+  data:{ labels:Object.keys(initColorAgg.counts), datasets:[{ data:Object.values(initColorAgg.counts), backgroundColor:Object.keys(initColorAgg.counts).map(n=>initColorAgg.hexes[n]), borderColor:'#FFFFFF', borderWidth:2 }] },
+  options:{ maintainAspectRatio:false, cutout:'62%', plugins:{legend:{display:false}} }
+});
+
+function renderColorLegend() {
+  const agg = aggregateByColor(history);
+  const total = Object.values(agg.counts).reduce((a,b)=>a+b,0);
+  document.getElementById('colorLegend').innerHTML = Object.entries(agg.counts).map(([name,count])=>{
+    const pct = Math.round((count/total)*100);
+    return `<li class="flex items-center gap-2"><span class="inline-block w-2.5 h-2.5 rounded-full border border-line" style="background:${agg.hexes[name]}"></span><span class="flex-1 text-ink/80">${name}</span><span class="text-muted">${pct}%</span></li>`;
+  }).join('');
+}
+renderColorLegend();
+
+function updateCharts() {
+  const cats = aggregateByCategory(history);
+  categoryChart.data.labels = Object.keys(cats);
+  categoryChart.data.datasets[0].data = Object.values(cats);
+  categoryChart.update();
+  const agg = aggregateByColor(history);
+  colorChart.data.labels = Object.keys(agg.counts);
+  colorChart.data.datasets[0].data = Object.values(agg.counts);
+  colorChart.data.datasets[0].backgroundColor = Object.keys(agg.counts).map(n=>agg.hexes[n]);
+  colorChart.update();
+  renderColorLegend();
+}
+
+function renderMatches(category) {
+  const label = document.getElementById('matchLabel');
+  let items = category ? CATALOG.filter(c=>c.keywords.some(k=>category.toLowerCase().includes(k))) : [];
+  if (!items.length) { items = CATALOG.slice(0,3); label.textContent='Popular this week'; }
+  else { label.textContent=`Matched on "${category}"`; }
+  document.getElementById('matchGrid').innerHTML = items.slice(0,3).map(item=>`
+    <div class="bg-card border border-line rounded-xl shadow-soft p-4 flex flex-col transition-transform hover:-translate-y-0.5">
+      <div class="w-full h-24 rounded-lg flex items-center justify-center mb-3" style="background:${item.colorHex}22;">${garmentSvg(item.garment,'w-10 h-10 text-ink/70')}</div>
+      <div class="text-sm font-medium leading-snug mb-1">${item.name}</div>
+      <div class="text-xs text-muted mb-3">${item.keywords[0]}</div>
+      <div class="flex items-center justify-between mt-auto"><span class="font-mono text-sm">${item.price}</span><span class="font-mono text-[10px] text-muted">${item.sku}</span></div>
+      <button disabled class="mt-3 text-xs border border-rose/25 bg-rose/5 rounded-md py-2 text-rose/60 cursor-not-allowed">View mock listing</button>
+    </div>`).join('');
+}
+renderMatches(null);
+
+const fileInput  = document.getElementById('fileInput');
+const dropzone   = document.getElementById('dropzone');
+const statusLine = document.getElementById('statusLine');
+const previewImg = document.getElementById('previewImg');
+const uploadIcon = document.getElementById('uploadIcon');
+const dzText     = document.getElementById('dzText');
+
+['dragenter','dragover'].forEach(evt => dropzone.addEventListener(evt, e=>{ e.preventDefault(); dropzone.classList.add('is-active'); }));
+['dragleave','drop'].forEach(evt => dropzone.addEventListener(evt, e=>{ e.preventDefault(); dropzone.classList.remove('is-active'); }));
+dropzone.addEventListener('drop', e=>{ const f=e.dataTransfer.files[0]; if(f) handleFile(f); });
+fileInput.addEventListener('change', e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); });
+
+async function handleFile(file) {
+  if (!file.type.startsWith('image/')) { statusLine.textContent='Please use a JPG or PNG file.'; return; }
+  const reader = new FileReader();
+  reader.onload = e => { previewImg.src=e.target.result; previewImg.classList.remove('hidden'); uploadIcon.classList.add('hidden'); dzText.textContent=file.name; };
+  reader.readAsDataURL(file);
+  statusLine.innerHTML = '<span class="pulse-soft">Analysing the look…</span>';
+  try {
+    const fd = new FormData();
+    fd.append('image', file);
+    const res = await fetch('/api/upload', { method:'POST', body:fd });
+    if (!res.ok) { const e=await res.json(); statusLine.textContent=`Error: ${e.error||'Upload failed'}`; return; }
+    applyTags(await res.json());
+  } catch(err) {
+    statusLine.textContent='Could not reach the server. Is Flask running?';
+    console.error(err);
+  }
+}
+
+function applyTags(tags) {
+  const hex = colorToHex(tags.color);
+  document.getElementById('tagCategory').textContent = tags.category || '—';
+  const allColors = tags.colors && tags.colors.length ? tags.colors : [tags.color];
+  const swatches = allColors.map(c => `<span class="inline-block w-3 h-3 rounded-full border border-line" style="background:${colorToHex(c)}" title="${c}"></span>`).join('');
+  document.getElementById('tagColor').innerHTML = allColors.join(', ') + ' ' + swatches;
+  document.getElementById('tagFit').textContent = tags.fit || '—';
+  document.getElementById('tagCaption').textContent = tags.raw_caption || '—';
+  statusLine.textContent = 'Tagged successfully ✓';
+  history = [];
+  allColors.forEach(c => history.push({ category: tags.category, color: c, colorHex: colorToHex(c) }));
+  updateCharts();
+  renderMatches(tags.category);
+  fileInput.value = '';
+}
+</script>
+</body>
+</html>
