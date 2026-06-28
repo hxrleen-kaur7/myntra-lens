@@ -1,0 +1,25 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# User uploaded images — don't commit these
+uploads/
+
+# Virtual environment
+venv/
+env/
+
+# Hugging Face model cache
+*.bin
+*.safetensors
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini
